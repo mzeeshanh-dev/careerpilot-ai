@@ -306,6 +306,7 @@ class MissingUpstreamRefTests(TriageRepoFixture):
         self.assertIn("was not available", result.stdout)
 
 
+@unittest.skipUnless(WORKFLOW.exists(), "Workflow file(s) not present in this repo (.github/ was never copied from the upstream template); re-enabled automatically if added.")
 class WorkflowGuardTests(unittest.TestCase):
     """The workflow must no-op on the upstream template, so a template clone
     never opens an issue by surprise. GitHub Actions can't run offline, so we

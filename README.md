@@ -261,7 +261,7 @@ ai-job-search/
 
 | To change | Edit |
 |---|---|
-| Your profile, goals and deal-breakers | `CLAUDE.md` and `.claude/skills/job-application-assistant/01-candidate-profile.md` |
+| Your profile, goals and deal-breakers | `CLAUDE.md` and `private/01-candidate-profile.md` |
 | Behavioral assessment | `02-behavioral-profile.md` (while it is marked `STATUS: PENDING`, behavioral scores are provisional) |
 | Fit scoring weights and bands | `04-job-evaluation.md` |
 | Search queries and locations | `.claude/skills/job-scraper/search-queries.md`, or run `/setup --section search` |

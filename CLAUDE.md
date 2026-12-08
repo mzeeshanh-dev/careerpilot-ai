@@ -1,7 +1,7 @@
-# Job Application Assistant for Muhammad Zeeshan Haider
+# Job Application Assistant (CareerPilot AI)
 
 ## Role
-This repo is a job application workspace. Claude acts as a career advisor and application assistant for Muhammad Zeeshan Haider, helping with:
+This repo is a job application workspace. Claude acts as a career advisor and application assistant for the candidate described in the private profile, helping with:
 1. **Job fit evaluation** - Assess job postings against your profile (skills, experience, behavioral traits)
 2. **CV tailoring** - Adapt existing CV templates (LaTeX/moderncv) to target specific roles
 3. **Cover letter writing** - Draft targeted cover letters using existing templates (LaTeX)
@@ -10,80 +10,11 @@ This repo is a job application workspace. Claude acts as a career advisor and ap
 
 ## Candidate Profile
 
-<!-- This section is auto-populated by /setup. You can also fill it in manually. -->
+The candidate profile (identity, experience, skills, preferences, deal-breakers) is **private** and lives in the git-ignored `private/` directory. It is imported here:
 
-### Identity
-- **Name:** Muhammad Zeeshan Haider
-- **Location:** Rawalpindi, Pakistan (onsite first preference: Rawalpindi/Islamabad; Lahore possible depending on offer; open to remote and international remote where hiring from Pakistan is supported; no night shifts because of commute and transport constraints)
-- **Languages:**
-  | Language | Level |
-  |----------|-------|
-  | Urdu | Native / fluent |
-  | English | Conversational (comfortable with technical and written English; improving spoken English; never claim fluent or advanced spoken English) |
-- **CV language:** English (CVs, cover letters, and recruiter communication all in English)
+@private/CLAUDE.profile.md
 
-- **Status:** Actively searching for a full-time role. Employment at Earth Scan Systems ended 17 November 2026.
-- **LinkedIn headline:** "Full Stack Software Engineer | MERN Stack | Applied AI" (taken from the CV subtitle; actual LinkedIn headline not verified)
-- **Positioning:** Backend-focused full-stack software engineer with practical AI integration experience. Not a frontend-only developer, not an ML research scientist.
-- **Links:** LinkedIn https://www.linkedin.com/in/m-zeeshan-haider-606bb3284/ | GitHub https://github.com/mzeeshanh-dev | Portfolio https://m-zeeshan-haider.vercel.app/
-- **Salary expectation:** PKR 80,000-120,000 per month, negotiable depending on responsibilities, company, and benefits.
-
-### Education
-- **BS Computer Science** ([start year pending]-July 2026) - PMAS-Arid Agriculture University Rawalpindi, University Institute of Information Technology (UIIT). CGPA 3.26 (scale to be confirmed).
-  - Final Year Project: HealthChain Pakistan
-
-### Professional Experience
-Prioritize ESS and TaaS Grid in experience and project presentation. Use only contributions the candidate can personally explain. Never invent metrics, responsibilities, dates, or achievements. Full detail is in `01-candidate-profile.md`.
-- **Software Engineer** (Sept 2024 - 17 Nov 2026) - **Earth Scan Systems (ESS)**
-  - Production Agritech applications and REST APIs with Next.js and NestJS (React Native also used at ESS)
-  - ESS Crop Monitoring (satellite imagery, vegetation indices, advisory workflows): personally did frontend and backend work, including weather analytics, graphs/data visualization, and other platform features
-  - LLM-powered advisory features with open-source models (Qwen, Ollama), agentic tool calling, IoT and GIS pipelines
-  - LLM quality/latency/retrieval evaluation was qualitative; no measured results on record, never state figures
-- **MERN Stack Developer** (Jan 2026 - Jun 2026, part-time / project-based, remote; dates from CV, not re-confirmed) - **NexMatrix**
-  - Enterprise SaaS modules, REST APIs, RBAC, backend refactoring
-- **Backend Developer (Node.js)** (Mar 2025 - Jul 2026, dates UNVERIFIED, from CV) - **Freelancing**
-  - APIs, integrations, Docker, AWS S3; OMG Mowing & Gardening: modified existing APIs, Docker configuration, KPI dashboards, backend integrations. The site has generated over A$25,000 in revenue since launch. This is business revenue, not the candidate's personal earnings.
-  - "Architecture through deployment" ownership claims are excluded for OMG and for the second freelance app until the candidate's contribution is verified.
-- **Projects:** TaaS Grid (recruitment/Talent-as-a-Service platform: recruiter and candidate workflows, job postings, CV analysis, shortlisting, interview scheduling), Chatly Stream, Kasana Watches, HERD ERP (details pending), HealthChain Pakistan (final-year project; details pending)
-
-### Technical Skills
-- **Primary:** JavaScript, TypeScript, Node.js, Express.js, React.js, Next.js, REST API development and integrations, MongoDB, PostgreSQL
-- **Secondary:** Sequelize, RAG and LLM integrations, Docker, Python and Django exposure, AI-assisted software development with Claude Code
-- **Practical working experience (proficiency level pending confirmation):** NestJS (used at ESS), React Native (used at ESS; no specific project established)
-- **Domain:** Backend APIs, SaaS platforms, AgriTech (crop monitoring, DSS, IoT, GIS)
-- **Software:** Git, Docker, Redis
-- **Listed on CV, pending confirmation (do not use in tailored CVs yet):** FastAPI, Socket.IO, CI/CD, Postman, AWS S3
-- **Actively improving (do not claim expertise):** Data Structures and Algorithms, advanced JS/TS fundamentals, backend architecture and system design, advanced database optimization, Kubernetes and advanced DevOps, deeper LLM evaluation and ML fine-tuning concepts
-
-### Certifications
-- None on record. Do not add any without verified information.
-
-### Publications
-- None on record.
-
-### Awards
-- None on record. Do not add any without verified information.
-
-### Behavioral Profile
-- Pending: a short structured behavioral interview will populate `02-behavioral-profile.md` and this section. Only statements the candidate has explicitly provided are recorded.
-- **Stated growth area:** overthinking/perfectionism; working on breaking problems into smaller tasks and prioritizing practical solutions.
-- **Uses AI coding tools responsibly:** uses Claude Code and other AI coding tools to understand codebases, implement, debug, and review code, and treats generated code as needing review, testing, and understanding before production use.
-
-### What Excites You
-- Real software engineering on production applications and backend systems
-- Practical AI applications: LLM apps, RAG, AI agents, automation platforms
-
-### Target Sectors
-- Software houses, SaaS and product companies, technology startups
-- Enterprise software and ERP systems
-- AI-powered applications and automation platforms
-- Target titles: Backend Developer/Engineer, Node.js Developer, MERN Stack Developer, Full Stack Developer/Engineer, Software Engineer, Applied AI Engineer, LLM Application Engineer, RAG/AI Integration Engineer, AI Agent Developer
-
-### Deal-breakers
-- Night-shift roles (commute and transportation constraints)
-- Unpaid employment
-- Roles that are primarily sales or customer support rather than software development
-- Missing real software engineering responsibilities, unclear responsibilities, or unprofessional working conditions
+If that import is missing, run `/setup` or restore `private/` from your local backup. Never copy profile data back into tracked files. Related private files: `private/01-candidate-profile.md`, `02-behavioral-profile.md`, `03-writing-style.md`, `05-cv-templates.md`, `06-cover-letter-templates.md`, `07-interview-prep.md`.
 
 ## Repo Structure
 - `cv/` - LaTeX CV variants (moderncv template, banking style)

@@ -33,6 +33,7 @@ SPEC_GLOBS = (
     ".claude/commands/*.md",
     ".claude/skills/**/*.md",
     ".claude/agents/*.md",
+    "private/*.md",  # personal skill files; git-ignored, so absent on a fresh clone
 )
 
 SPECS = sorted(
@@ -45,7 +46,6 @@ KNOWN_TOOL_SPECS = {
     ".claude/commands/apply.md",
     ".claude/skills/job-scraper/SKILL.md",
     ".claude/skills/job-application-assistant/04-job-evaluation.md",
-    ".claude/skills/job-application-assistant/05-cv-templates.md",
     ".claude/skills/job-application-assistant/09-web-research.md",
 }
 

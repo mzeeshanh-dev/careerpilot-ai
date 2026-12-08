@@ -192,7 +192,12 @@ class LegacyEncodingTests(UpstreamCheckerRepoFixture):
         # Use the actual shipped framework files, whose UTF-8 prose git show
         # returns, rather than a constructed string passed to run_git().
         for rel in FRAMEWORK_FILES:
-            shutil.copy(REPO_ROOT / rel, self.root / rel)
+            src = REPO_ROOT / rel
+            if not src.exists():  # personalised files live in git-ignored private/
+                src = REPO_ROOT / "private" / Path(rel).name
+            if not src.exists():
+                continue
+            shutil.copy(src, self.root / rel)
         subprocess.run(["git", "add", "-A"], cwd=self.root, check=True, capture_output=True)
         subprocess.run(["git", "commit", "-qm", "copy actual framework files"], cwd=self.root, check=True, capture_output=True)
         self.add_remote("upstream", TEMPLATE_URL)

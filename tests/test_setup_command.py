@@ -21,8 +21,9 @@ except ImportError:  # `python -m unittest discover -s tests` imports test modul
 REPO = Path(__file__).resolve().parent.parent
 COMMAND = REPO / ".claude" / "commands" / "setup.md"
 SKILL_DIR = REPO / ".claude" / "skills" / "job-application-assistant"
-CV_TEMPLATES = SKILL_DIR / "05-cv-templates.md"
-COVER_TEMPLATES = SKILL_DIR / "06-cover-letter-templates.md"
+PRIVATE_DIR = REPO / "private"
+CV_TEMPLATES = PRIVATE_DIR / "05-cv-templates.md"
+COVER_TEMPLATES = PRIVATE_DIR / "06-cover-letter-templates.md"
 
 
 def _sections(text: str) -> dict[str, str]:
@@ -114,7 +115,7 @@ class SetupPathAWritesIntoSectionsTheShippedFilesHave(unittest.TestCase):
         self.assertTrue(quoted, "the 02-behavioral-profile bullet must name its target sections")
         headings = {
             line[3:].strip()
-            for line in (SKILL_DIR / "02-behavioral-profile.md").read_text(encoding="utf-8").splitlines()
+            for line in (PRIVATE_DIR / "02-behavioral-profile.md").read_text(encoding="utf-8").splitlines()
             if line.startswith("## ")
         }
         for name in quoted:

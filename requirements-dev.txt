@@ -1,0 +1,4 @@
+# Development/test dependencies (Python 3.10+)
+pytest>=8
+pypdf>=4
+openpyxl>=3.1

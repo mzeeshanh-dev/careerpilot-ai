@@ -64,7 +64,6 @@ skills-lock.json
 # and a wildcard negation (!cv/main_example.*) would also re-include build
 # artifacts like main_example.pdf/.aux.
 cv/main_*.*
-!cv/main_example.tex
 cv/*.txt
 cover_letters/cover_*.*
 cover_letters/Cover_*.*
@@ -122,3 +121,12 @@ company_research/*.json
 
 # /rank migration backups of the scrape history (personal job data)
 **/job_scraper/seen_jobs.json.bak-*
+
+# Personal candidate data (profile, CV templates with contact info, master CV). Never commit.
+private/
+cv/main_example.tex
+
+# Electron app build output
+app/out/
+app/dist/
+app/build/

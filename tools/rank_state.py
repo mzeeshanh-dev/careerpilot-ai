@@ -55,7 +55,7 @@ from job_verify import EMPLOYER_EVIDENCE, evidence_kind  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 STATE = ROOT / "job_scraper" / "seen_jobs.json"
 TRACKER = ROOT / "job_search_tracker.csv"
-BEHAVIORAL_PROFILE = ROOT / ".claude" / "skills" / "job-application-assistant" / "02-behavioral-profile.md"
+BEHAVIORAL_PROFILE = ROOT / "private" / "02-behavioral-profile.md"
 # The line the setup writes while the behavioral interview is still outstanding.
 # Removing it (completing the profile) restores the configured weights.
 BEHAVIORAL_PENDING_MARKER = re.compile(r"STATUS:\s*PENDING", re.I)

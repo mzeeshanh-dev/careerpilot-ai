@@ -122,10 +122,10 @@ def setup_step3_skill_files():
     files = set()
     for target in re.findall(r"^###\s+\d+\.\s+\w+\s+`([^`]+)`", step3, re.MULTILINE):
         if (REPO / target).exists():
-            if target.startswith(".claude/skills/"):
+            if target.startswith((".claude/skills/", "private/")):
                 files.add(Path(target).name)
             continue
-        matches = list((REPO / ".claude" / "skills").glob(f"*/{target}"))
+        matches = list((REPO / ".claude" / "skills").glob(f"*/{target}")) + list(PRIVATE_DIR.glob(target))
         if matches:
             files.add(Path(target).name)
     return files
@@ -133,6 +133,8 @@ def setup_step3_skill_files():
 
 class TestResetCoversEveryPersonalizedSkillFile(unittest.TestCase):
     def setUp(self):
+        if not (PRIVATE_DIR / "01-candidate-profile.md").exists():
+            self.skipTest("private/ profile files are not present (git-ignored, personal)")
         self.text = RESET.read_text(encoding="utf-8")
         self.files = setup_step3_skill_files()
         # /setup must actually still name these targets, or every assertion
@@ -183,6 +185,13 @@ class TestResetCoversEveryPersonalizedSkillFile(unittest.TestCase):
         )
 
 SKILL_DIR = REPO / ".claude" / "skills" / "job-application-assistant"
+PRIVATE_DIR = REPO / "private"
+# Personalised files live in the git-ignored private/ directory, not in the skill dir.
+_PRIVATE_PREFIXES = ("01-", "02-", "03-", "05-", "06-", "07-")
+
+
+def skill_file(name):
+    return PRIVATE_DIR / name if name.startswith(_PRIVATE_PREFIXES) else SKILL_DIR / name
 
 
 def skeleton_step(reset_text, filename):
@@ -241,7 +250,7 @@ class TestResetTargetsTheHeadingsTheShippedFilesHave(unittest.TestCase):
     def test_full_file_skeletons_keep_the_shipped_headings(self):
         for filename in ("01-candidate-profile.md", "02-behavioral-profile.md"):
             with self.subTest(file=filename):
-                shipped = (SKILL_DIR / filename).read_text(encoding="utf-8")
+                shipped = skill_file(filename).read_text(encoding="utf-8")
                 skeleton = h2_headings(skeleton_block(self.reset, filename))
                 if not is_upstream_checkout():
                     # On a fork this file is the user's personalized profile, which
@@ -281,7 +290,7 @@ class TestResetTargetsTheHeadingsTheShippedFilesHave(unittest.TestCase):
 
         for filename in ("01-candidate-profile.md", "02-behavioral-profile.md"):
             with self.subTest(file=filename):
-                shipped = (SKILL_DIR / filename).read_text(encoding="utf-8")
+                shipped = skill_file(filename).read_text(encoding="utf-8")
                 head = frontmatter(shipped)
                 self.assertTrue(head, f"{filename} must ship with a frontmatter block")
                 instruction, block = skeleton_step(self.reset, filename)
@@ -302,7 +311,7 @@ class TestResetTargetsTheHeadingsTheShippedFilesHave(unittest.TestCase):
         # gate and the scraper looked for a table the file no longer had. Both
         # the `### Languages` heading and the table header row are derived from
         # the shipped file; the placeholder data row is deliberately not kept.
-        shipped = (SKILL_DIR / "01-candidate-profile.md").read_text(encoding="utf-8")
+        shipped = skill_file("01-candidate-profile.md").read_text(encoding="utf-8")
         start = shipped.index("### Languages")
         header_rows = [
             line for line in shipped[start:].splitlines()[1:]
@@ -334,7 +343,7 @@ class TestResetTargetsTheHeadingsTheShippedFilesHave(unittest.TestCase):
                 match = re.search(pattern, self.reset)
                 self.assertIsNotNone(match, f"reset.md no longer states its anchor for {filename}")
                 anchor = match.group(1)
-                shipped = (SKILL_DIR / filename).read_text(encoding="utf-8")
+                shipped = skill_file(filename).read_text(encoding="utf-8")
                 self.assertIn(
                     anchor,
                     shipped,
