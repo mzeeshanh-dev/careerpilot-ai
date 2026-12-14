@@ -50,3 +50,12 @@
 **Filters.** Discover defaults to last 7 days, Pakistan scope, open only, hide rejected. Pakistan scope hides rows not closed to Pakistan but located elsewhere (e.g. South Africa, Italy). Undated jobs use first-seen date (shown in italics). A 24h view is the "Last 24 hours" option.
 
 **Known limits.** Rows stored before this update keep old country tags until re-discovered. SMTP, IMAP, Groq and real email sending are not verified live (you will add credentials in Settings). Scores are provisional heuristics. Recruiter results need your manual confirmation.
+
+
+## Update 2026-12-08 (later): Apply Hub, search, setup-first
+- **Apply Hub** (sidebar, Apply group; also a button on each job): per job it shows the apply link, job posting and careers links, company website/LinkedIn, public HR/recruiter profiles with LinkedIn links, usable emails (hiring-style addresses ranked first), the CV and cover letter (build, open, approve) and the email draft. "Prepare everything" creates the application, the CV and cover letter (AI-tailored when an AI provider works, otherwise a copy of the master with a clear warning), builds the PDFs and researches contacts. It never sends: the user approves the documents, then approves the exact email (one recipient, rate limits and duplicate guard apply). Guessed addresses are refused.
+- Ctrl+K global search, page search bars, searchable dropdowns, High match filter, profile-first gate (titles, skills, years), seniority-aware experience score, one-click company research (website, facts, public emails, LinkedIn profiles).
+- Not verified live: SMTP sending, IMAP sync, AI tailoring through the packaged app (fresh profile had no AI provider configured, so the documents fell back to the master).
+- Guided tour (first run, and "Take a tour" in the sidebar) is built.
+- Profile changes re-score provisional (heuristic) rankings; AI and manual scores are never overwritten. Stale "Pakistan" country tags from earlier runs are repaired at startup.
+- AI default is now the Claude Code CLI (free). Verified live: Apply Hub tailored a 2-page CV and 1-page cover letter through it.

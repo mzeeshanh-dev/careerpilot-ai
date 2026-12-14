@@ -45,6 +45,7 @@ describe('IPC API end to end', () => {
   })
   it('AI features report "not configured" instead of faking output; blocked sources cannot be enabled', async () => {
     const { call, b } = await boot()
+    await ok(call('settings.save', { key: 'ai', value: { provider: 'none', model: 'x', baseUrl: '' } }))
     const job = await ok(call('jobs.addManual', { title: 'Dev', company: 'X', description: 'text' }))
     expect(await call('jobs.aiRank', { id: job.id })).toMatchObject({ ok: false, error: expect.stringMatching(/No AI provider/) })
     const src = (await ok(call('discovery.sources'))).find((s: any) => s.name === 'Rozee.pk')

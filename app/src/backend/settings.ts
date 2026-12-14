@@ -19,7 +19,7 @@ export const SCHEMAS = {
 export type SettingKey = keyof typeof SCHEMAS
 export const DEFAULTS: Partial<Record<SettingKey, unknown>> = {
   emailLimits: { dailyLimit: 10, minIntervalSeconds: 60 },
-  ai: { provider: 'none', model: 'claude-sonnet-5-5', baseUrl: '' },
+  ai: { provider: 'claude_cli', model: 'default', baseUrl: '' },
   searchProvider: { provider: 'claude_cli' }, emailDiscovery: { provider: 'none' }
 }
 /** Names of secrets in the credential store (never in settings). */

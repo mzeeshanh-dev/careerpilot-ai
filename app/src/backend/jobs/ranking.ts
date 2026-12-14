@@ -75,6 +75,17 @@ export class RankingService {
     return { scores: { technical, experience, career }, strengths, gaps, missingSkills: missing }
   }
 
+  /** Re-score jobs whose only score is a provisional heuristic (or none), e.g. after the profile changed. AI and manual scores are never touched. */
+  rescoreProvisional(profile: CandidateProfile): { rescored: number; skipped: number } {
+    const ids = this.db.all<{ id: number }>(`SELECT j.id FROM jobs j LEFT JOIN job_rankings r ON r.job_id=j.id AND r.is_current=1 WHERE r.id IS NULL OR r.scorer='heuristic'`)
+    let rescored = 0, skipped = 0
+    for (const { id } of ids) {
+      try { const job = this.jobs.get(id)!; const h = this.ranking_h(job, profile); this.rank(id, { scores: h.scores, strengths: h.strengths, gaps: h.gaps, missingSkills: h.missingSkills, scorer: 'heuristic' }); rescored++ } catch { skipped++ }
+    }
+    return { rescored, skipped }
+  }
+  private ranking_h(job: Row, profile: CandidateProfile) { return this.heuristicScores(job, profile) }
+
   /** Persist a ranking. Eligibility is computed here, in code; the scores supplied (AI or heuristic) can never lift a veto. */
   rank(jobId: number, input: RankInput, now = new Date()) {
     const job = this.jobs.get(jobId); if (!job) throw new Error(`job ${jobId} not found`)

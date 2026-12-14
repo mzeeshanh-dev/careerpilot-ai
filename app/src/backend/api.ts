@@ -191,6 +191,70 @@ export function buildApi(b: Backend, host: { openExternal(url: string): void }):
     'profile.status': def(none, () => { const p = b.profile.get().profile as any
       const items = [{ id: 'skills', ok: (p.primarySkills?.length ?? 0) > 0, label: 'Add your main skills' }, { id: 'titles', ok: (p.targetTitles?.length ?? 0) > 0, label: 'Add the job titles you want' }, { id: 'years', ok: p.yearsExperience != null, label: 'Add years of experience' }]
       return { ready: items.every((i) => i.ok), items } }),
+    // ---- Apply Hub: everything needed to apply to one job, in one place. Nothing is sent without the user's approval of the exact email. ----
+    'jobs.rescore': def(none, () => b.ranking.rescoreProvisional(profile())),
+    'apply.queue': def(none, () => b.db.all(`SELECT j.id, j.title, j.company_name, j.status, a.status AS app_status, a.id AS app_id,
+        (SELECT r.overall FROM job_rankings r WHERE r.job_id=j.id AND r.is_current=1 ORDER BY r.id DESC LIMIT 1) AS score,
+        EXISTS(SELECT 1 FROM documents d WHERE d.job_id=j.id AND d.kind='cv' AND d.approved=1) AS cv_ok,
+        EXISTS(SELECT 1 FROM documents d WHERE d.job_id=j.id AND d.kind='cover_letter' AND d.approved=1) AS cover_ok,
+        (SELECT COUNT(*) FROM contacts k WHERE k.company_id=j.company_id) AS contacts,
+        (SELECT status FROM emails e WHERE e.job_id=j.id AND e.direction='out' ORDER BY e.id DESC LIMIT 1) AS mail_status
+      FROM jobs j LEFT JOIN applications a ON a.job_id=j.id
+      WHERE j.status='shortlisted' OR a.id IS NOT NULL ORDER BY (a.status IN ('Applied','Rejected','Withdrawn','No Response')) , j.id DESC LIMIT 300`)),
+    'apply.package': def(z.object({ jobId: z.number().int() }), ({ jobId }) => {
+      const j = jobBrief(jobId); const co = j.company_id ? b.db.get<Row>('SELECT * FROM companies WHERE id=?', j.company_id) : null
+      const app = b.db.get<Row>('SELECT * FROM applications WHERE job_id=?', jobId)
+      const docs = b.documents.list(jobId) as Row[]; const latest = (k: string) => docs.filter((d) => d.kind === k).sort((a, c) => c.version - a.version)
+      const best = (k: string) => latest(k).find((d) => d.approved) ?? latest(k)[0] ?? null
+      const contacts = j.company_id ? b.db.all<Row>(`SELECT id,full_name,title,linkedin_url,relevance,evidence_url FROM contacts WHERE company_id=? ORDER BY CASE relevance WHEN 'confirmed_recruiter' THEN 0 WHEN 'confirmed_job_poster' THEN 0 WHEN 'company_hr' THEN 1 WHEN 'senior_technical' THEN 2 ELSE 3 END, full_name`, j.company_id) : []
+      const emails = j.company_id ? b.db.all<Row>(`SELECT e.id,e.email,e.origin,e.verification,e.source_url,e.contact_id,k.full_name FROM contact_emails e LEFT JOIN contacts k ON k.id=e.contact_id WHERE e.company_id=? AND COALESCE(e.do_not_contact,0)=0 AND e.verification IS NOT 'invalid' AND (e.origin!='pattern_guess' OR e.verification='verified') ORDER BY (e.verification='verified') DESC, e.id`, j.company_id) : []
+      const HIRING = /^(careers?|jobs?|hr|recruit(ment|er|ing)?|talent|hiring|people|apply|work)@/i; const NOT_HIRING = /^(investor|ir|press|media|pr|sales|support|billing|legal|privacy|abuse|noreply|no-reply|webmaster|marketing|accounts?)\b/i
+      for (const e of emails) (e as Row).hiring = HIRING.test(e.email) ? 1 : 0
+      emails.sort((x, y) => Number(NOT_HIRING.test(x.email)) - Number(NOT_HIRING.test(y.email)) || Number(y.hiring) - Number(x.hiring))
+      const mails = b.email.list({ jobId }) as Row[]
+      const cv = best('cv'), cover = best('cover_letter'); const draft = mails.find((m) => m.direction === 'out' && m.status !== 'sent' && m.status !== 'failed') ?? null; const sent = mails.find((m) => m.direction === 'out' && m.status === 'sent') ?? null
+      const applyLinks = [j.application_url && { label: 'Apply link', url: j.application_url, kind: 'apply' }, j.url && j.url !== j.application_url && { label: 'Job posting', url: j.url, kind: 'posting' }, co?.careers_url && { label: 'Company careers page', url: co.careers_url, kind: 'careers' }].filter(Boolean)
+      const steps = [
+        { id: 'app', label: 'Application record created', done: !!app },
+        { id: 'cv', label: 'CV tailored, built and approved', done: !!cv?.approved, hint: cv ? (cv.pdf_path ? 'Review the PDF and approve it' : 'Build the PDF') : 'Not created yet' },
+        { id: 'cover', label: 'Cover letter tailored, built and approved', done: !!cover?.approved, hint: cover ? (cover.pdf_path ? 'Review the PDF and approve it' : 'Build the PDF') : 'Not created yet' },
+        { id: 'contact', label: 'HR / recruiter or company email found', done: contacts.length > 0 || emails.length > 0, hint: 'Run "Prepare everything" to search public sources' },
+        { id: 'draft', label: 'Email drafted with CV and cover letter attached', done: !!draft || !!sent },
+        { id: 'sent', label: 'Email sent (after your approval)', done: !!sent },
+        { id: 'applied', label: 'Marked as applied', done: app?.status === 'Applied' || ['Recruiter Contacted', 'Assessment Received', 'Interview Scheduled', 'Interview Completed', 'Offer Received'].includes(app?.status) }]
+      return { job: { id: j.id, title: j.title, company_name: j.company_name, location: j.location, posted_date: j.posted_date, status: j.status, source: j.source_name ?? null }, company: co && { id: co.id, name: co.name, website: co.website, linkedin_url: co.linkedin_url, careers_url: co.careers_url },
+        applyLinks, contacts, emails, application: app ?? null, cv, cover, draft, sent, steps, smtpReady: !!(b.settings.get('smtp') && b.creds.has('smtp.password')) } }),
+    'apply.prepare': def(z.object({ jobId: z.number().int(), research: z.boolean().optional() }), async ({ jobId, research }) => {
+      const j = jobBrief(jobId); const log: { step: string; ok: boolean; note: string }[] = []
+      const step = async (name: string, fn: () => Promise<string>) => { try { log.push({ step: name, ok: true, note: await fn() }) } catch (e) { log.push({ step: name, ok: false, note: (e as Error).message }) } }
+      if (!b.db.get('SELECT 1 FROM applications WHERE job_id=?', jobId)) await step('Create application record', async () => { b.applications.create(jobId); return 'Created' })
+      for (const kind of ['cv', 'cover_letter'] as const) {
+        const label = kind === 'cv' ? 'CV' : 'Cover letter'; const docs = (b.documents.list(jobId) as Row[]).filter((d) => d.kind === kind)
+        let docId: number | null = docs.sort((a, c) => c.version - a.version)[0]?.id ?? null
+        if (docId === null) await step(`${label}: create`, async () => {
+          const master = b.documents.masterTex(kind); let how = 'copied from your master template'
+          try { const jb = j; const r = await aiTailorDocument(b.ai(), kind, { masterTex: master, profileText: profile().profileText, job: { title: jb.title, company: jb.company_name, description: jb.description } })
+            docId = b.documents.saveVersion(jobId, kind, r.tex, { warnings: unsupportedClaims(r.tex, master, profile().profileText), changes: r.changes }); how = 'tailored to this job with AI (check the flagged claims)' }
+          catch (e) { const why = (e as Error).message.slice(0, 140); docId = b.documents.saveVersion(jobId, kind, master, { changes: [`Copied from master: AI tailoring unavailable (${why})`] }); how = `copied from your master template, NOT tailored (AI unavailable: ${why}). Use Tailor with AI in CV & Cover Letter once an AI provider works` }
+          return `Created: ${how}` })
+        const d = docId ? b.documents.get(docId) : null
+        if (d && !d.pdf_path) await step(`${label}: build PDF`, async () => { const r = await b.documents.build(d.id); if (!r.ok) throw new Error(`build failed: ${r.log.slice(-200)}`); return `${r.pages} page(s) built. Open it, check it, and approve it.` })
+      }
+      if (research !== false && j.company_id) {
+        const have = b.db.get<{ n: number }>(`SELECT (SELECT COUNT(*) FROM contacts WHERE company_id=?) + (SELECT COUNT(*) FROM contact_emails WHERE company_id=?) n`, j.company_id, j.company_id)!.n
+        if (!have) { const r: any = await api['company.autoResearch'].run({ id: j.company_id }); for (const s of r.steps) log.push({ step: `Research: ${s.step}`, ok: s.ok, note: s.note }) }
+        else log.push({ step: 'Research', ok: true, note: 'Contacts or emails already recorded for this company.' })
+      }
+      return { log } }),
+    'apply.draftEmail': def(z.object({ jobId: z.number().int(), to: z.string().max(200), contactId: z.number().int().nullable().optional() }), ({ jobId, to, contactId }) => {
+      const j = jobBrief(jobId); const docs = (b.documents.list(jobId) as Row[]).filter((d) => d.approved && d.pdf_path); const pick = (k: string) => docs.filter((d) => d.kind === k).sort((a, c) => c.version - a.version)[0]
+      const cv = pick('cv'), cover = pick('cover_letter'); if (!cv) throw new Error('Approve the CV first: only approved PDFs can be attached.')
+      const app = { id: b.applications.create(jobId).id }   // returns the existing record when there is one
+      const contact = contactId ? b.db.get<Row>('SELECT full_name FROM contacts WHERE id=?', contactId) : null; const name = profile().name ?? ''
+      const attached = cover ? 'my CV and cover letter' : 'my CV'; const lk = links()
+      const body = `Dear ${contact?.full_name ? contact.full_name.split(' ')[0] : 'Hiring Team'},\n\nPlease find attached ${attached} for the ${j.title} position at ${j.company_name}. I would welcome the chance to discuss how I can contribute.\n\nKind regards,\n${name}${lk.length ? `\n${lk.join('\n')}` : ''}`
+      const id = b.email.createDraft({ to, subject: `Application for ${j.title}${name ? ` - ${name}` : ''}`, bodyText: body, jobId, applicationId: app.id, contactId: contactId ?? null, documentIds: [cv.id, cover?.id].filter(Boolean) as number[], kind: 'job_application' })
+      return { id } }),
     'search.all': def(z.object({ q: z.string().min(1).max(80) }), ({ q }) => { const like = `%${q.replace(/[%_]/g, '')}%`
       return { jobs: b.db.all(`SELECT id,title,company_name FROM jobs WHERE title LIKE ? OR company_name LIKE ? OR location LIKE ? ORDER BY first_seen DESC LIMIT 8`, like, like, like),
         companies: b.db.all(`SELECT id,name FROM companies WHERE name LIKE ? ORDER BY name LIMIT 6`, like),
@@ -198,7 +262,7 @@ export function buildApi(b: Backend, host: { openExternal(url: string): void }):
         applications: b.db.all(`SELECT a.id,j.title,j.company_name,a.status FROM applications a JOIN jobs j ON j.id=a.job_id WHERE j.title LIKE ? OR j.company_name LIKE ? LIMIT 6`, like, like) } }),
     'profile.get': def(none, () => ({ ...b.profile.get(), profile: { ...b.profile.get().profile, profileText: undefined } })),
     'profile.save': def(z.object({ yearsExperience: z.number().min(0).max(60).nullable().optional(), targetTitles: z.array(z.string().max(80)).max(40).optional(), primarySkills: z.array(z.string().max(60)).max(80).optional(), secondarySkills: z.array(z.string().max(60)).max(80).optional() }), (p) => {
-      const cur = b.profile.get(); b.profile.save({ ...cur.profile, ...Object.fromEntries(Object.entries(p).filter(([, v]) => v !== undefined)) }, cur.behavioralPending); return true }),
+      const cur = b.profile.get(); b.profile.save({ ...cur.profile, ...Object.fromEntries(Object.entries(p).filter(([, v]) => v !== undefined)) }, cur.behavioralPending); b.ranking.rescoreProvisional(profile()); return true }),
     'profile.import': def(none, () => b.profile.importFromPrivateDir(b.options.privateDir)),
 
     'system.info': def(none, () => ({ version: '0.1.0', dataDir: b.options.dataDir, db: b.db.integrityCheck(), jobs: b.db.get<{ n: number }>('SELECT COUNT(*) n FROM jobs')!.n })),

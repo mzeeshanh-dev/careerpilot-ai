@@ -86,3 +86,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .gs .input { height: 38px; font-size: 14px; } .gs-res { overflow: auto; margin-top: 8px; } .gs-res .pad { padding: 10px; }
 .gs-h { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-3); padding: 8px 8px 2px; } .gs-i { display: block; width: 100%; text-align: left; padding: 7px 8px; border: 0; background: none; border-radius: 6px; cursor: pointer; color: var(--text); font-size: 13px; } .gs-i:hover, .gs-i:focus { background: var(--accent-soft, rgba(15,118,110,.14)); outline: none; }
 .nav.search-btn kbd { margin-left: auto; font-size: 10px; color: var(--text-3); border: 1px solid var(--line-strong); border-radius: 4px; padding: 0 4px; } .shell.collapsed .nav.search-btn kbd { display: none; }
+.qrow { padding: 9px 12px; border-bottom: 1px solid var(--line); cursor: pointer; } .qrow:hover { background: var(--hover, rgba(127,127,127,.08)); } .qrow.sel { background: var(--accent-soft, rgba(15,118,110,.14)); }
+.tour { position: fixed; inset: 0; z-index: 120; pointer-events: none; }
+.tour-ring { position: fixed; border: 2px solid var(--accent, #14b8a6); border-radius: 8px; box-shadow: 0 0 0 9999px rgba(0,0,0,.45); transition: all .2s; pointer-events: none; }
+.tour-card { position: fixed; width: 340px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 10px; padding: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.35); pointer-events: auto; font-size: 13px; }

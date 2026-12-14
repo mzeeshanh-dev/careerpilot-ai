@@ -3,7 +3,7 @@ export const CHANNELS = [
   'dashboard.summary',
   'jobs.list', 'jobs.get', 'jobs.setStatus', 'jobs.addManual', 'jobs.rank', 'jobs.aiRank', 'jobs.extractRequirements',
   'discovery.run', 'discovery.runs', 'discovery.sources', 'discovery.updateSource', 'discovery.queries', 'discovery.addQuery', 'discovery.removeQuery',
-  'company.get', 'company.setWebsite', 'company.setLinkedIn', 'company.suggestWebsite', 'company.research', 'company.suggestLinkedIn', 'company.autoResearch', 'search.all', 'profile.status', 'company.publicEmails', 'company.summarize', 'company.list',
+  'company.get', 'company.setWebsite', 'company.setLinkedIn', 'company.suggestWebsite', 'company.research', 'company.suggestLinkedIn', 'company.autoResearch', 'search.all', 'jobs.rescore', 'apply.queue', 'apply.package', 'apply.prepare', 'apply.draftEmail', 'profile.status', 'company.publicEmails', 'company.summarize', 'company.list',
   'contacts.list', 'contacts.discover', 'contacts.addManual', 'contacts.confirm', 'contacts.delete',
   'emails.list', 'emails.discover', 'emails.verify', 'emails.addManual', 'emails.suggestPatterns', 'emails.exportCsv',
   'mail.templates', 'mail.saveTemplate', 'mail.compose', 'mail.aiDraft', 'mail.createDraft', 'mail.update', 'mail.approve', 'mail.send', 'mail.testConnection', 'mail.sendTest', 'mail.history', 'mail.sync', 'mail.link',

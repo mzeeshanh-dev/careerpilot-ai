@@ -165,3 +165,41 @@ describe('seniority in the score', () => {
     expect(a.scores.experience).toBeNull(); expect(s.scores.experience).toBe(Math.round((2 / 8) * 80)); expect(s.gaps.join(' ')).toMatch(/implies about 8/); b.close()
   })
 })
+
+describe('Apply Hub', () => {
+  it('assembles links, contacts, emails, documents and a draft in one package; drafts need approved PDFs; nothing is sent', async () => {
+    const { b, call } = await boot()
+    const j = b.jobs.upsert({ title: 'Backend Developer', company: 'Acme', url: 'https://acme.test/jobs/1', applicationUrl: 'https://acme.test/apply/1', location: 'Lahore, Pakistan' }, null)
+    b.jobs.setStatus?.(j.id, 'shortlisted')
+    const co = b.db.get<any>('SELECT company_id FROM jobs WHERE id=?', j.id).company_id
+    b.db.run(`INSERT INTO contacts(company_id,full_name,title,linkedin_url,relevance,origin) VALUES (?,?,?,?,?,'manual')`, co, 'Hina Khan', 'Talent Acquisition', 'https://www.linkedin.com/in/hina-khan', 'company_hr')
+    b.db.run(`INSERT INTO contact_emails(company_id,email,origin,verification) VALUES (?,?,'public','unknown')`, co, 'careers@acme.test')
+    b.db.run(`INSERT INTO contact_emails(company_id,email,origin,verification) VALUES (?,?,'public','unknown')`, co, 'investor_relations@acme.test')
+    b.db.run(`INSERT INTO contact_emails(company_id,email,origin,verification) VALUES (?,?,'pattern_guess','unknown')`, co, 'guess@acme.test')
+    let pkg = await ok(call('apply.package', { jobId: j.id }))
+    expect(pkg.applyLinks.map((l: any) => l.url)).toEqual(['https://acme.test/apply/1', 'https://acme.test/jobs/1']); expect(pkg.contacts[0].linkedin_url).toContain('hina-khan')
+    expect(pkg.emails.map((e: any) => e.email)).toEqual(['careers@acme.test', 'investor_relations@acme.test']); expect(pkg.emails[0].hiring).toBe(1); expect(pkg.emails[1].hiring).toBe(0); expect(pkg.steps.find((s: any) => s.id === 'cv').done).toBe(false)
+    expect((await ok(call('apply.queue'))).some((q: any) => q.id === j.id)).toBe(true)
+    await expect(ok(call('apply.draftEmail', { jobId: j.id, to: 'careers@acme.test' }))).rejects.toThrow(/Approve the CV/)
+    const cv = b.documents.saveVersion(j.id, 'cv', '\documentclass{article}\begin{document}x\end{document}'); const pdf = path.join(os.tmpdir(), `cp-${cv}.pdf`); fs.writeFileSync(pdf, '%PDF-1.4')
+    b.db.run('UPDATE documents SET approved=1, pdf_path=? WHERE id=?', pdf, cv)
+    const { id } = await ok(call('apply.draftEmail', { jobId: j.id, to: 'careers@acme.test', contactId: pkg.contacts[0].id }))
+    pkg = await ok(call('apply.package', { jobId: j.id })); expect(pkg.draft.id).toBe(id); expect(pkg.draft.status).toBe('draft'); expect(pkg.steps.find((s: any) => s.id === 'draft').done).toBe(true); expect(pkg.steps.find((s: any) => s.id === 'sent').done).toBe(false)
+    await expect(ok(call('apply.draftEmail', { jobId: j.id, to: 'guess@acme.test' }))).rejects.toThrow(/guessed/); b.close()
+  })
+})
+
+describe('re-scoring and stale tags', () => {
+  it('saving the profile re-scores heuristic jobs (Senior drops), leaves manual scores alone; stale Pakistan tags are repaired', async () => {
+    const { b, call } = await boot()
+    await ok(call('profile.save', { yearsExperience: 10, targetTitles: ['Software Engineer'], primarySkills: ['Node.js'] }))
+    const sr = b.jobs.upsert({ title: 'Staff Software Engineer', company: 'S', description: 'Node.js' }, null).id; const man = b.jobs.upsert({ title: 'Senior Node Developer', company: 'M', description: 'Node.js' }, null).id
+    await ok(call('jobs.rank', { id: sr })); await ok(call('jobs.rank', { id: man, scores: { technical: 90, experience: 90, career: 90 } }))
+    const score = (id: number) => b.db.get<any>('SELECT overall FROM job_rankings WHERE job_id=? AND is_current=1', id)?.overall
+    const before = score(sr); const manBefore = score(man)
+    await ok(call('profile.save', { yearsExperience: 2 })); expect(score(sr)).toBeLessThan(before); expect(score(man)).toBe(manBefore)
+    const j = b.jobs.upsert({ title: 'Dev', company: 'Z', location: 'Riyadh, SA', raw: { countries: ['pk', 'sa', 'ae', 'in'] } as any }, null).id
+    b.db.run(`UPDATE jobs SET country='Pakistan', foreign_location=0 WHERE id=?`, j); b.jobs.backfillForeign()
+    expect(b.db.get<any>('SELECT country, foreign_location f FROM jobs WHERE id=?', j)).toMatchObject({ country: null, f: 1 }); b.close()
+  })
+})

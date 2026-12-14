@@ -122,6 +122,10 @@ export class JobsRepo {
 
   /** Recompute the foreign-location flag for rows stored before it existed (idempotent, no data is removed). */
   backfillForeign() {
+    // Earlier versions tagged a job 'Pakistan' whenever Pakistan was among dozens of reachable countries; the raw record tells the truth.
+    for (const r of this.db.all<Row>(`SELECT id, raw FROM jobs WHERE country='Pakistan' AND raw IS NOT NULL`)) {
+      const c = parseJson<any>(r.raw, null)?.countries; if (Array.isArray(c) && c.length > 2) this.db.run(`UPDATE jobs SET country=NULL WHERE id=?`, r.id)
+    }
     for (const r of this.db.all<Row>(`SELECT id, location, country, cities, pakistan_eligibility FROM jobs WHERE foreign_location=0 AND location IS NOT NULL`))
       if (foreignLocation(r.location, r.country, parseJson(r.cities, null), r.pakistan_eligibility)) this.db.run('UPDATE jobs SET foreign_location=1 WHERE id=?', r.id)
   }

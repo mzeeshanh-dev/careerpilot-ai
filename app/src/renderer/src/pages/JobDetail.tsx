@@ -16,7 +16,7 @@ export function JobDetail({ id, go }: { id: number; go: (t: string) => void }) {
         <Button busy={busy} onClick={() => act(() => call('jobs.rank', { id }), 'Ranked from stored facts')}>Re-rank</Button>
         <Button busy={busy} title="Uses your configured AI provider" onClick={() => act(() => call('jobs.aiRank', { id }), 'AI-assisted ranking saved')}>AI rank</Button>
         {job.status !== 'shortlisted' && job.status !== 'applied' ? <Button primary busy={busy} onClick={() => act(() => call('jobs.setStatus', { id, status: 'shortlisted' }), 'Shortlisted')}>Shortlist</Button>
-          : <Button primary onClick={() => go(`workspace/${id}`)}>Open workspace</Button>}
+          : <Button primary onClick={() => go(`workspace/${id}`)}>Open workspace</Button>}<Button primary onClick={() => go(`applyhub/${id}`)}>Apply Hub</Button>
         {job.status !== 'rejected' && <Button busy={busy} onClick={() => act(() => call('jobs.setStatus', { id, status: 'rejected', reason: 'rejected by user' }), 'Rejected')}>Reject</Button>}</>}>
       {r?.vetoed ? <Banner kind="bad"><b>Hard rejection:</b> {r.hard_reject_reasons.join('; ')}. The score cannot override this.</Banner> : null}
       {r && r.location_verdict !== 'PASS' && !r.vetoed && <Banner kind="warn"><b>Not yet eligible-verified:</b> {r.location_unverified.length ? `unknown: ${r.location_unverified.join(', ')}` : r.location_reasons.join('; ')}. Check the original posting.</Banner>}

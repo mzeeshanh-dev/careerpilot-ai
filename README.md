@@ -1,20 +1,16 @@
-<p align="center">
-  <img src="assets/readme/hero.svg" alt="AI Job Search. Pip the courier bird carries an application along a flight path to its destination." width="100%">
-</p>
-
-<h1 align="center">AI Job Search</h1>
+<h1 align="center">CareerPilot AI</h1>
 
 <p align="center">
-  <b>A job-application workspace that runs on your machine, powered by <a href="https://claude.com/claude-code">Claude Code</a>.</b><br>
-  Find postings, rank them honestly, tailor a CV and cover letter, and prepare for the interview.
+  <b>A Windows desktop app for the whole job hunt: find fresh jobs, research companies and HR contacts, tailor your CV and cover letter, and send applications you have approved, all from one place.</b><br>
+  Free to run. Your data stays on your computer.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/built_on-Claude_Code-2A9D8F?style=flat" alt="Built on Claude Code" height="20">
+  <img src="https://img.shields.io/badge/desktop-Electron-47848F?style=flat&logo=electron&logoColor=white" alt="Electron" height="20">
   &nbsp;
-  <img src="https://img.shields.io/badge/python-3.10%2B-3776AB?style=flat&logo=python&logoColor=white" alt="Python 3.10+" height="20">
+  <img src="https://img.shields.io/badge/TypeScript-React_19-3178C6?style=flat&logo=typescript&logoColor=white" alt="TypeScript and React" height="20">
   &nbsp;
-  <img src="https://img.shields.io/badge/bun-portal_CLIs-000000?style=flat&logo=bun&logoColor=white" alt="Bun" height="20">
+  <img src="https://img.shields.io/badge/AI-Claude_Code_(free_login)-2A9D8F?style=flat" alt="Claude Code" height="20">
   &nbsp;
   <img src="https://img.shields.io/badge/LaTeX-CV_%26_cover_letter-008080?style=flat&logo=latex&logoColor=white" alt="LaTeX" height="20">
   &nbsp;
@@ -22,39 +18,168 @@
 </p>
 
 <p align="center">
-  <a href="#about"><b>About</b></a> &nbsp;·&nbsp;
-  <a href="#features"><b>Features</b></a> &nbsp;·&nbsp;
-  <a href="#how-it-works"><b>How it works</b></a> &nbsp;·&nbsp;
-  <a href="#tech-stack"><b>Tech stack</b></a> &nbsp;·&nbsp;
-  <a href="#quick-start"><b>Quick start</b></a> &nbsp;·&nbsp;
-  <a href="#commands"><b>Commands</b></a>
+  <img src="assets/readme/app-dashboard.png" alt="CareerPilot AI dashboard: jobs discovered, high-fit matches, jobs needing verification and automation status" width="100%">
+</p>
+
+<p align="center">
+  <a href="#the-desktop-app"><b>Desktop app</b></a> &nbsp;·&nbsp;
+  <a href="#screenshots"><b>Screenshots</b></a> &nbsp;·&nbsp;
+  <a href="#run-the-desktop-app"><b>Run it</b></a> &nbsp;·&nbsp;
+  <a href="#email-and-ai-setup"><b>Email and AI setup</b></a> &nbsp;·&nbsp;
+  <a href="#the-claude-code-workflow-cli"><b>Claude Code workflow</b></a>
 </p>
 
 > [!NOTE]
-> This is an independent open-source project. It is not affiliated with, endorsed by, or maintained by Anthropic. Claude Code is referenced only to describe the toolchain the workflow runs on.
+> This is an independent open-source project. It is not affiliated with, endorsed by, or maintained by Anthropic. Claude Code is referenced only to describe the toolchain it can use.
 
----
+This repository holds **two ways to work**, sharing the same rules about honesty and privacy:
+
+1. **The desktop app** (`app/`): a standalone Windows application. Open it from a desktop shortcut and everything is on screen.
+2. **The Claude Code workflow** (slash commands, Python tools and LaTeX templates in the repository root): the original command-line workflow the app grew out of. See [the Claude Code workflow](#the-claude-code-workflow-cli).
 
 ## Table of contents
 
-- [About](#about)
-- [Features](#features)
-- [How it works](#how-it-works)
-  - [The `/apply` pipeline](#the-apply-pipeline)
-  - [The ranking engine](#the-ranking-engine)
-- [Tech stack](#tech-stack)
-- [Quick start](#quick-start)
-- [Commands](#commands)
+- [The desktop app](#the-desktop-app): [what it does](#what-it-does), [screenshots](#screenshots), [job sources](#where-the-jobs-come-from), [run it](#run-the-desktop-app), [email and AI setup](#email-and-ai-setup), [architecture](#desktop-app-architecture), [tests](#desktop-app-tests)
+- [The Claude Code workflow (CLI)](#the-claude-code-workflow-cli): [about](#about), [features](#features), [how it works](#how-it-works), [tech stack](#tech-stack), [quick start](#quick-start), [commands](#commands)
 - [Project structure](#project-structure)
 - [Customization](#customization)
 - [Testing](#testing)
 - [Privacy and safety](#privacy-and-safety)
 - [Known limitations](#known-limitations)
 - [Contributing](#contributing)
-- [Acknowledgements](#acknowledgements)
-- [License](#license)
+- [Credits and license](#credits-and-license)
 
 ---
+
+## The desktop app
+
+### What it does
+
+| | |
+|---|---|
+| **Discover Jobs** | Pulls fresh Pakistan jobs from free sources. The default view is the last 7 days, open jobs only, Pakistan or remote-eligible. A **★ High match** button and a 24-hour filter find the best new roles fast. Jobs aimed at other countries are hidden. |
+| **Honest scoring** | Each job is scored on technical, experience, behavioral and career fit. A "Senior" or "Staff" title lowers the experience score for a junior profile even when no years are written. Scores are provisional estimates and are labelled as such. |
+| **Company Intelligence** | Every company with facts taken from its own website, each with the page it came from. Nothing is guessed. |
+| **Recruiters & HR** | Public LinkedIn profiles of recruiters, HR and engineering leads, found by web search. They are candidates: you check each one before use. |
+| **Contact & Email Research** | One click finds the company website, reads it, collects the business emails it publishes and searches public profiles. Guessed addresses are never marked verified. |
+| **Apply Hub** | Everything for one job on one page: apply link, HR contacts and LinkedIn links, the tailored CV and cover letter (build, preview, approve) and the email draft with both PDFs attached. |
+| **CV & Cover Letter** | Tailors LaTeX versions per job with AI, checks claims against your profile, builds PDFs and enforces 2 pages for the CV and 1 for the cover letter. Your master CV is never changed. |
+| **Email** | Composer, history and inbox sync (IMAP). Every email needs your approval of the exact message, goes to one recipient, and is rate limited with a 30-day duplicate guard. |
+| **Tracker** | Board, table and analytics for each application, with follow-ups and interview records. |
+| **Search everywhere** | Press **Ctrl+K** to search jobs, companies, contacts and applications at once. Every list also has its own search bar and typeable dropdowns. |
+| **Guided tour** | A 15-step walkthrough on first launch, and any time from "Take a tour". |
+| **Automation** | Optional daily discovery, backups and reminders. They run only while the app is open. |
+
+### Screenshots
+
+<p align="center">
+  <img src="assets/readme/app-discover.png" alt="Discover Jobs: filters for time window, scope, score and status above a table of fresh Pakistan jobs with source, eligibility and score" width="100%"><br>
+  <sub><b>Discover Jobs.</b> Fresh, open jobs with filters, sources and provisional scores.</sub>
+</p>
+
+<p align="center">
+  <img src="assets/readme/app-apply-hub.png" alt="Apply Hub: checklist, apply links, company details and HR contacts for one job" width="100%"><br>
+  <sub><b>Apply Hub.</b> The apply link, HR contacts, CV, cover letter and email for one job in one place.</sub>
+</p>
+
+<p align="center">
+  <img src="assets/readme/app-search.png" alt="Ctrl+K search dialog listing matching jobs" width="49%">
+  <img src="assets/readme/app-tour.png" alt="The guided tour highlighting Contact and Email Research" width="49%"><br>
+  <sub><b>Search everything (Ctrl+K)</b> and the <b>guided tour</b>.</sub>
+</p>
+
+> [!NOTE]
+> Screenshots show public job listings only, taken from a demo copy of the app. No personal data is shown.
+
+### Where the jobs come from
+
+Everything below is free: no paid keys are needed. Claude Code's own web search does the company, website and recruiter research through your existing Claude login.
+
+| Source | How it is used |
+|---|---|
+| **FreeHire** | Aggregates LinkedIn, Indeed and other boards for Pakistan. Marked "aggregator": it is not employer-verified. |
+| **We Work Remotely**, **Remotive**, **Himalayas**, **Remote OK** | Free remote-job feeds. Himalayas is searched for jobs open to Pakistan. |
+| **Web search (Claude)** | Optional and slow. Keeps only single postings that name an employer. |
+| **LinkedIn, Indeed, Wellfound** | Manual only: the app does not scrape them. Add those jobs with **Add job**. |
+| **Rozee.pk** | Blocked by its robots.txt, so it is not fetched. |
+
+The app respects `robots.txt` and rate limits, never solves CAPTCHAs, and never invents a posting date, a LinkedIn URL or an email address. Missing facts stay "unverified".
+
+### Run the desktop app
+
+You need Windows, [Node.js](https://nodejs.org) 22 or newer, and a LaTeX distribution that provides `lualatex` and `xelatex` (for PDF building). For free AI features, install [Claude Code](https://claude.com/claude-code) and log in.
+
+```bash
+cd app
+npm install
+npm run app            # builds if needed, then opens the app detached
+npm run shortcut       # creates a Desktop shortcut that opens the app (and rebuilds after code changes)
+```
+
+| Command | What it does |
+|---|---|
+| `npm run app` | Opens the app. It rebuilds first when the source changed. Closing the window stops the app and its local server. |
+| `npm run app:rebuild` | Forces a rebuild, then opens the app. |
+| `npm run shortcut` | Creates the Desktop shortcut. |
+| `npm run dev` | Development mode with hot reload. |
+| `npm run dist` | Builds the Windows installer (`app/dist/CareerPilot AI Setup 0.1.0.exe`). |
+| `npm run typecheck` / `npm test` | Type check and the test suite. |
+
+Your data lives in `%APPDATA%\CareerPilot AI\` (a SQLite database, generated documents and logs). Only one copy of the app runs at a time.
+
+### Email and AI setup
+
+Open **Settings & Integrations**.
+
+- **Your profile.** Fill in the job titles you want, your skills and your years of experience. Scores depend on these, and Discover asks for them before the first run.
+- **AI.** The default is the **Claude Code CLI** (free with your Claude login). Groq and other providers are optional. Run "test" to check it.
+- **Sending email (SMTP).** Enter host, port, security, username, password and your From address. Use "Send test to myself" first.
+- **Reading replies (IMAP).** Optional. Lets the app sync replies and link them to applications.
+- **Where secrets go.** Passwords and keys are stored with Windows secure storage (DPAPI). They are never written to the database in plain text, never logged, and never sent to the user interface.
+
+> [!IMPORTANT]
+> The app never sends email on its own. Documents are approved by you, then the exact email is approved by you. There is no bulk sending.
+
+### Desktop app architecture
+
+| Layer | Technology |
+|---|---|
+| Shell | Electron 45 with context isolation, sandbox, a content-security policy, restricted navigation and an allow-list of IPC channels |
+| UI | React 19 and TypeScript, built with electron-vite |
+| Backend | TypeScript services in the main process: discovery, ranking, companies, contacts, email, documents, scheduler |
+| Storage | SQLite (`node:sqlite`) with versioned migrations and backups |
+| AI | Claude Code CLI by default, or an HTTP provider; web research through Claude Code's search tool |
+| Documents | LaTeX: `lualatex` for the CV and `xelatex` for the cover letter |
+| Email | Nodemailer (SMTP) and ImapFlow (IMAP) |
+| Validation | Zod schemas on every IPC call |
+| Tests | Vitest, including a parity suite against the Python rules (1,264 golden cases) |
+
+```text
+app/
+├── src/main/        # Electron main process, window, single-instance lock, secure logger
+├── src/preload/     # The only bridge to the UI (allow-listed channels)
+├── src/backend/     # Services and the API: jobs, discovery, company, contacts, email, documents, ai
+├── src/renderer/    # React screens
+├── src/shared/      # Channel list and shared types
+├── scripts/         # Launcher, shortcut and installer helpers
+└── tests/           # Vitest suites
+```
+
+### Desktop app tests
+
+```bash
+cd app
+npm run typecheck
+npm test
+```
+
+Live checks against real websites and the Claude CLI are skipped unless you set `CP_LIVE=1`.
+
+---
+
+## The Claude Code workflow (CLI)
+
+The original workflow: slash commands run inside [Claude Code](https://claude.com/claude-code), backed by Python tools and LaTeX templates. It needs no desktop app.
 
 ## About
 
@@ -64,7 +189,7 @@ You describe yourself once (skills, experience, deal-breakers, the roles you wan
 
 It is designed for people who want the speed of AI **without** giving up control: every claim is checked against your own profile, and everything stays in plain files on your machine.
 
-This repository builds on the open-source [ai-job-search](https://github.com/ai-job-search-dev/ai-job-search) framework by Mads Lorentzen (MIT) and extends the **scraping and ranking** workflow. See [The ranking engine](#the-ranking-engine) and [Acknowledgements](#acknowledgements).
+The command-line workflow builds on the MIT-licensed [ai-job-search](https://github.com/ai-job-search-dev/ai-job-search) framework and extends its **scraping and ranking** parts. See [The ranking engine](#the-ranking-engine) and [Credits and license](#credits-and-license).
 
 ## Features
 
@@ -159,8 +284,8 @@ python tools/freehire_fallback.py detail <slug-or-url>           # job detail wi
 ### 1. Fork and clone
 
 ```bash
-gh repo fork mzeeshanh-dev/ai-job-search --clone
-cd ai-job-search
+gh repo clone mzeeshanh-dev/careerpilot-ai
+cd careerpilot-ai
 ```
 
 > [!IMPORTANT]
@@ -222,7 +347,10 @@ If a posting URL can't be fetched, paste the job description into `/apply` inste
 <summary>Show the repository layout</summary>
 
 ```text
-ai-job-search/
+careerpilot-ai/
+├── app/                          # The CareerPilot AI desktop application (Electron + React + TypeScript)
+├── docs/                         # Project status, implementation progress and roadmap
+├── assets/readme/                # README images and screenshots
 ├── CLAUDE.md                     # Your profile and the workflow rules Claude follows
 ├── .claude/
 │   ├── commands/                 # Slash commands: /setup /scrape /rank /apply ...
@@ -270,6 +398,8 @@ ai-job-search/
 
 ## Testing
 
+The desktop app has its own suite (see [Desktop app tests](#desktop-app-tests)). The command-line tools are tested with `unittest`:
+
 ```bash
 python -m unittest discover -s tests -t .
 ```
@@ -285,6 +415,7 @@ The suite covers the state tools, ranking and location logic, the FreeHire fallb
 - **Postings are untrusted.** Hidden text and instruction-shaped lines are flagged by [`tools/posting_guard.py`](tools/posting_guard.py), and links inside a posting are never followed.
 - **Access rules are respected.** Fetching is `GET`-only and checks `robots.txt` first.
 - **No invented facts.** Documents are verified against your profile. Missing job information stays `null` or `UNVERIFIED`.
+- **The desktop app keeps secrets in Windows secure storage** and never sends email without your approval of that exact message. Personal files live in the git-ignored `private/` folder and in `%APPDATA%\CareerPilot AI\`; neither is committed.
 - **Review before you push.** Personalizing this project writes personal data into tracked files. Use a private repository, or check `git status` before every push.
 
 See [SECURITY.md](SECURITY.md) for the security policy.
@@ -297,19 +428,19 @@ See [SECURITY.md](SECURITY.md) for the security policy.
 - Aggregator verification is not employer verification. Check the employer's own page before applying.
 - The Danish portal skills are market-specific examples. Use `/add-portal` for other countries.
 
+- **Desktop app:** Windows only for now. LinkedIn, Indeed and Wellfound are manual (not scraped), and Rozee.pk is blocked by its robots.txt. Recruiter and website results come from web search, so they are candidates that need your check, and they can differ from run to run. SMTP sending, IMAP sync and Groq depend on your own credentials and are not verified until you add them.
+
 ## Contributing
 
 Issues and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first. It explains what gets merged and what belongs in a fork.
 
-## Acknowledgements
+## Credits and license
 
-- [Mads Lorentzen](https://github.com/ai-job-search-dev/ai-job-search) for the original open-source AI Job Search framework this project builds on.
-- [Mikkel Krogholm](https://github.com/mikkelkrogsholm/skills) for the job-search CLI skills.
-- Built with [Claude Code](https://claude.com/claude-code) by [Anthropic](https://anthropic.com).
+**CareerPilot AI** (the desktop application in `app/`, the free research providers, Apply Hub, the ranking port to TypeScript and the integration of the two workflows) is built by [mzeeshanh-dev](https://github.com/mzeeshanh-dev) with [Claude Code](https://claude.com/claude-code).
 
-## License
+The command-line workflow (slash commands, Python tools, LaTeX templates and mascot artwork) derives from the MIT-licensed [ai-job-search](https://github.com/ai-job-search-dev/ai-job-search) project, and its job-search CLI skills come from [mikkelkrogsholm/skills](https://github.com/mikkelkrogsholm/skills). The MIT license requires that their copyright notice stays with the code that came from them, so it is kept in [LICENSE](LICENSE).
 
-Released under the [MIT License](LICENSE). The original copyright notice is retained as the license requires.
+Released under the [MIT License](LICENSE).
 
 <p align="center">
   <img src="assets/mascot/pip_flight_loop.gif" alt="Pip, the courier bird" width="120"><br>
